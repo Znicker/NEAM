@@ -275,8 +275,16 @@ body{
 .nvc-kort .dlg-knapp:disabled{opacity:.5;cursor:default}
 /* Guiden: ett spoersmaal om gangen, med store valg. Tilbake staar til
    venstre og Neste eller Start til hoeyre. */
-.nvc-guide-valg{display:grid;grid-template-columns:repeat(auto-fill, minmax(150px, 1fr));gap:10px;margin:0 0 16px}
-.nvc-guide-valg button{min-height:64px;padding:0 16px;border-radius:16px}
+/* Store ruter paa kjoekken-iPaden (Magne: «plass til enda større tiles»):
+   kortet bruker bredden, og rutene er hoeye med stor tekst. Paa telefon
+   blir de mindre, ellers faar elleve rom ikke plass i hoeyden. */
+.nvc-kort.nvc-guide-kort{max-width:1100px}
+.nvc-guide-valg{display:grid;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));gap:12px;margin:0 0 18px}
+.nvc-guide-valg button{min-height:96px;padding:0 16px;border-radius:18px;font-size:var(--t-stor)}
+@media(max-width:600px){
+  .nvc-guide-valg{grid-template-columns:repeat(auto-fill, minmax(130px, 1fr));gap:10px}
+  .nvc-guide-valg button{min-height:64px;border-radius:16px;font-size:var(--t-brod)}
+}
 .nvc-guide-klokke{margin:0 0 16px}
 .nvc-guide-bunn .dlg-knapp.nei{margin-right:auto}
 /* .dlg-knapp blir full bredde paa smal skjerm (felles-dialog.css) - ikke
@@ -4329,15 +4337,17 @@ async function nvcProgramStart(i){
    Så kan man velge hvilke rom et, flere eller alle. Deretter type
    rengjøring», Sugekraft bare naar modusen stoevsuger og Vannflyt bare
    naar den mopper, «til sist grundighet og antall ganger», og helt til
-   slutt oppstart: Naa eller Senere i dag. «Knappene forsvinner når ny
-   kommer frem», og Tilbake husker valgene. Ett spoersmaal om gangen; der
-   bare ett svar finnes, gaar et trykk videre. Forrige valg for roboten er
-   markert, saa det samme som sist er raske trykk. */
+   slutt oppstart: Naa, Senere i dag eller Fast tidsplan («en
+   regelmessighetsknapp her»). «Knappene forsvinner når ny kommer frem»,
+   og Tilbake husker valgene. Ett spoersmaal om gangen; der bare ett svar
+   finnes, gaar et trykk videre. Ingenting er markert foer det er valgt i
+   denne runden: et blaatt felt fra forrige gang ble lest som det roboten
+   staar paa i appen (Magne, 4. desember 2026). */
 const NVC_ETASJE = [{ navn:'Hovedetasje', robot:'Neamvac II' }, { navn:'Kjeller', robot:'Neamvac I' }];
 const NVC_GUIDE_SPM = { rom:'Rom', modus:'Modus', sug:'Sugekraft', vann:'Vannflyt',
                         route:'Route', antall:'Rengjøringsantall', start:'Oppstart' };
 const NVC_GUIDE_LISTE = { modus:NVC_MODUS, sug:NVC_SUG, vann:NVC_VANN, route:NVC_ROUTE, antall:NVC_ANTALL };
-let nvcGuide = null;      /* { id, etasje, steg, valg, senere, tid } */
+let nvcGuide = null;      /* { id, etasje, steg, valg, svart:{}, oppstart, dager, tid } */
 
 /* Dato og klokkeslett i Oslo - det er der Homey kjoerer planene. */
 function nvcOslo(){
@@ -4397,7 +4407,7 @@ function nvcGuideBygg(){
   m.className = 'dlg-bak';
   m.hidden = true;
   m.setAttribute('data-uten-kode', '');
-  m.innerHTML = '<div class="dlg-kort nvc-kort" id="nvcGuideKort" role="dialog" aria-modal="true" aria-labelledby="nvcGuideTittel"></div>';
+  m.innerHTML = '<div class="dlg-kort nvc-kort nvc-guide-kort" id="nvcGuideKort" role="dialog" aria-modal="true" aria-labelledby="nvcGuideTittel"></div>';
   m.addEventListener('click', nvcGuideKlikk);
   m.addEventListener('change', function(ev){
     if(nvcGuide && (ev.target.id === 'nvcgTime' || ev.target.id === 'nvcgMin')){
@@ -4413,9 +4423,8 @@ function nvcGuideApne(i){
   const d = e && nvcRobotNavn(e.robot);
   if(!d) return;
   const v = nvcLesValg(d.id);
-  const finnes = nvcRom(d).map(function(r){ return r.id; });
-  v.rom = v.rom.filter(function(r){ return finnes.indexOf(r) !== -1; });
-  nvcGuide = { id: d.id, etasje: e.navn, steg: 0, valg: v, senere: false, tid: null };
+  v.rom = [];
+  nvcGuide = { id: d.id, etasje: e.navn, steg: 0, valg: v, svart: {}, oppstart: null, dager: [], tid: null };
   nvcGuideBygg().hidden = false;
   nvcGuideTegn();
   if(!nvcPlaner) nvcHentPlaner();
@@ -4451,32 +4460,47 @@ function nvcGuideTegn(){
   let bunn = '';
   if(hva === 'rom'){
     const rom = nvcRom(d);
-    const alle = rom.length > 0 && v.rom.length === rom.length;
+    const alle = rom.length > 0 && v.rom.length === rom.length && !!g.svart.alle;
     h += '<div class="nvc-valg nvc-guide-valg" role="group">'
       + '<button type="button" data-nvcg-alle' + (alle ? ' class="valgt"' : '') + ' aria-pressed="' + alle + '">Alle rom</button>'
       + rom.map(function(r){
-          const valgt = !alle && v.rom.indexOf(r.id) !== -1;
+          const valgt = !g.svart.alle && v.rom.indexOf(r.id) !== -1;
           return '<button type="button" data-nvcg-rom="' + esc(r.id) + '"' + (valgt ? ' class="valgt"' : '')
             + ' aria-pressed="' + valgt + '">' + esc(r.navn) + '</button>';
         }).join('') + '</div>';
     bunn = '<button type="button" class="dlg-knapp ja" data-nvcg-neste' + (v.rom.length ? '' : ' disabled') + '>Neste</button>';
   }else if(hva === 'start'){
+    const knapp = function(hvilken, tekst){
+      const valgt = g.oppstart === hvilken;
+      return '<button type="button" data-nvcg-oppstart="' + hvilken + '"' + (valgt ? ' class="valgt"' : '')
+        + ' aria-pressed="' + valgt + '">' + tekst + '</button>';
+    };
     h += '<div class="nvc-valg nvc-guide-valg" role="group">'
       + '<button type="button" data-nvcg-naa>Nå</button>'
-      + '<button type="button" data-nvcg-senere' + (g.senere ? ' class="valgt" aria-pressed="true"' : ' aria-pressed="false"') + '>Senere i dag</button></div>';
-    if(g.senere){
-      if(!g.tid) g.tid = nvcGuideForslag();
+      + knapp('senere', 'Senere i dag') + knapp('fast', 'Fast tidsplan') + '</div>';
+    if(g.oppstart === 'fast'){
+      h += nvcFelt('Dager', '<div class="nvc-valg" role="group">' + NVC_DAGER.map(function(x){
+        const valgt = g.dager.indexOf(x[0]) !== -1;
+        return '<button type="button" data-nvcg-dag="' + x[0] + '"' + (valgt ? ' class="valgt"' : '')
+          + ' aria-pressed="' + valgt + '">' + x[1] + '</button>';
+      }).join('') + '</div>');
+    }
+    if(g.oppstart){
       const t = g.tid.split(':').map(Number);
       let timer = '', min = '';
       for(let i = 0; i < 24; i++) timer += '<option value="' + i + '"' + (i === t[0] ? ' selected' : '') + '>' + String(i).padStart(2, '0') + '</option>';
       for(let i = 0; i < 60; i += 5) min += '<option value="' + i + '"' + (i === t[1] ? ' selected' : '') + '>' + String(i).padStart(2, '0') + '</option>';
       h += '<div class="nvc-guide-klokke"><div class="nvc-klokke"><select id="nvcgTime" aria-label="Time">' + timer + '</select>'
         + '<select id="nvcgMin" aria-label="Minutt">' + min + '</select></div></div>';
-      bunn = '<button type="button" class="dlg-knapp ja" data-nvcg-startkl>Start kl. ' + esc(g.tid) + '</button>';
+      /* En fast plan lagres (groenn, som Lagre i planskjemaet); Senere i
+         dag er en start (blaa). */
+      bunn = g.oppstart === 'senere'
+        ? '<button type="button" class="dlg-knapp ja" data-nvcg-startkl>Start kl. ' + esc(g.tid) + '</button>'
+        : '<button type="button" class="dlg-knapp ny" data-nvcg-lagre' + (g.dager.length ? '' : ' disabled') + '>Lagre</button>';
     }
   }else{
     h += '<div class="nvc-valg nvc-guide-valg" role="group">' + NVC_GUIDE_LISTE[hva].map(function(p){
-      const valgt = String(v[hva]) === p[0];
+      const valgt = !!g.svart[hva] && String(v[hva]) === p[0];
       return '<button type="button" data-nvcg-sett="' + hva + '" data-v="' + p[0] + '"'
         + (valgt ? ' class="valgt"' : '') + ' aria-pressed="' + valgt + '">' + esc(p[1]) + '</button>';
     }).join('') + '</div>';
@@ -4506,13 +4530,14 @@ async function nvcGuideKlikk(ev){
 
   if(ev.target.closest('[data-nvcg-tilbake]')){
     if(g.steg > 0) g.steg--;
-    g.senere = false;
+    g.oppstart = null;
     nvcGuideTegn();
     return;
   }
   /* «Alle rom» gaar rett videre - det er det vanligste svaret. */
   if(ev.target.closest('[data-nvcg-alle]')){
     v.rom = rom.map(function(r){ return r.id; });
+    g.svart.alle = true;
     g.steg++;
     nvcGuideTegn();
     return;
@@ -4521,7 +4546,7 @@ async function nvcGuideKlikk(ev){
   if(r){
     const id = r.getAttribute('data-nvcg-rom');
     /* Fra «Alle rom» betyr et trykk paa ett rom: bare det. */
-    if(rom.length && v.rom.length === rom.length) v.rom = [];
+    if(g.svart.alle){ v.rom = []; g.svart.alle = false; }
     const i = v.rom.indexOf(id);
     if(i === -1) v.rom.push(id); else v.rom.splice(i, 1);
     const orden = rom.map(function(x){ return x.id; });
@@ -4536,12 +4561,24 @@ async function nvcGuideKlikk(ev){
   const sett = ev.target.closest('[data-nvcg-sett]');
   if(sett){
     v[sett.getAttribute('data-nvcg-sett')] = sett.getAttribute('data-v');
+    g.svart[sett.getAttribute('data-nvcg-sett')] = true;
     g.steg++;
     nvcGuideTegn();
     return;
   }
-  if(ev.target.closest('[data-nvcg-senere]')){
-    g.senere = true;
+  const oppstart = ev.target.closest('[data-nvcg-oppstart]');
+  if(oppstart){
+    g.oppstart = oppstart.getAttribute('data-nvcg-oppstart');
+    g.tid = g.oppstart === 'senere' ? nvcGuideForslag() : '10:00';
+    nvcGuideTegn();
+    return;
+  }
+  const dag = ev.target.closest('[data-nvcg-dag]');
+  if(dag){
+    const n = Number(dag.getAttribute('data-nvcg-dag'));
+    const i = g.dager.indexOf(n);
+    if(i === -1) g.dager.push(n); else g.dager.splice(i, 1);
+    g.dager.sort();
     nvcGuideTegn();
     return;
   }
@@ -4553,13 +4590,18 @@ async function nvcGuideKlikk(ev){
     nvcSend(d.id, 'START', start);
     return;
   }
-  if(ev.target.closest('[data-nvcg-startkl]')){
+  const startkl = ev.target.closest('[data-nvcg-startkl]');
+  const lagre = ev.target.closest('[data-nvcg-lagre]');
+  if(startkl || lagre){
     const n = nvcOslo();
-    if(!(g.tid > n.tid)){ nvcGuideSvar('Velg et klokkeslett senere i dag.', true); return; }
+    if(startkl && !(g.tid > n.tid)){ nvcGuideSvar('Velg et klokkeslett senere i dag.', true); return; }
+    if(lagre && !g.dager.length){ nvcGuideSvar('Velg minst én dag.', true); return; }
     Array.prototype.forEach.call($('nvcGuideKort').querySelectorAll('button'), function(b){ b.disabled = true; });
     nvcGuideSvar('Lagrer …');
     if(!nvcPlaner) await nvcHentPlaner();
-    const ny = Object.assign({ id: 'e' + Date.now().toString(36), enhet: d.id, dato: n.dato, tid: g.tid, paa: true }, start);
+    const ny = Object.assign(startkl ? { id: 'e' + Date.now().toString(36), enhet: d.id, dato: n.dato }
+                                     : { id: 'p' + Date.now().toString(36), enhet: d.id, dager: g.dager.slice() },
+                             { tid: g.tid, paa: true }, start);
     const svar = nvcPlaner
       ? await post({ hva:'stovplan', planer: nvcPlaner.concat([ny]) }).catch(function(){ return { ok:false, feil:'Fikk ikke kontakt' }; })
       : { ok:false, feil:'Fikk ikke hentet tidsplanene' };
@@ -4568,11 +4610,15 @@ async function nvcGuideKlikk(ev){
       nvcGuideSvar('Fikk det ikke til: ' + ((svar && svar.feil) || 'ukjent feil'), true);
       return;
     }
-    /* Det Homey faktisk lagret vises - raden faar «starter kl.». */
+    /* Det Homey faktisk lagret vises - raden faar «starter kl.». En fast
+       plan synes ikke paa raden, saa den bekreftes her foer guiden lukkes. */
     nvcPlaner = svar.planer || [];
     nvcLagreValg(d.id, v);
-    nvcGuideLukk();
     nvcTegn();
+    if(startkl){ nvcGuideLukk(); return; }
+    const dager = NVC_DAGER.filter(function(x){ return g.dager.indexOf(x[0]) !== -1; }).map(function(x){ return x[1]; }).join(', ');
+    nvcGuideSvar('Tidsplanen er lagret: ' + dager + ' kl. ' + g.tid + '.');
+    setTimeout(function(){ if(nvcGuide === g) nvcGuideLukk(); }, 3000);
   }
 }
 

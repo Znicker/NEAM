@@ -2439,10 +2439,19 @@ pc» fikk den ikke. **Kjøkken dash har ikke rammen** – ikke rørt.
       videre) → Modus → Sugekraft (ikke ved Mopp) → Vannflyt (ikke ved
       Støvsug) → Route → Rengjøringsantall → Oppstart.
       - Der det bare finnes ett svar, går trykket videre. Rom har Neste.
-      - Tilbake husker valgene, og forrige valg for roboten er markert.
+      - Tilbake husker valgene.
+      - **Ingenting er markert før det er valgt i denne runden.** Først
+        var forrige valg markert, men Magne leste det blå feltet som det
+        roboten sto på i appen. Markeringen ga heller ingen raskere trykk,
+        for hvert steg krever et trykk uansett.
       - Linja øverst viser det som er valgt så langt.
-    - **Oppstart:** «Nå» eller «Senere i dag» (Magnes valg), med time og
-      minutt og knappen «Start kl. 14:00».
+    - **Oppstart:** «Nå», «Senere i dag» (Magnes valg) eller «Fast
+      tidsplan» (Magne: «en regelmessighetsknapp her»).
+      - Senere i dag viser time og minutt og knappen «Start kl. 14:00».
+      - Fast tidsplan viser dagene, time og minutt (10:00 foreslått) og
+        en grønn Lagre. Den lagres som en vanlig plan med `dager`. Guiden
+        sier «Tidsplanen er lagret: Man, Ons kl. 10:00.» og lukker seg
+        etter tre sekunder.
       - Senere i dag lagres som en **engangsplan** med `dato` i stedet
         for `dager`. `homey.js` godtar dato og rydder bort passerte ved
         neste skriving. `neam-stov-plan` i Homey kjører en dato-plan bare

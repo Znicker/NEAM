@@ -1856,15 +1856,22 @@ guiden. Et program som bruker begge robotene («Rask støvsuging»), står
 nederst. Knappene vises bare når robotene er ledige.
 - Stegene: Rom → Modus → Sugekraft → Vannflyt → Route →
   Rengjøringsantall → Oppstart. Det som ikke gjelder modusen, hoppes over.
-- Valgene i guiden er store ruter i et rutenett. Der bare ett svar finnes,
+- Valgene i guiden er store ruter i et rutenett: kortet er opptil 1100 px
+  bredt, og rutene er 96 px høye med `--t-stor` («plass til enda større
+  tiles», Magne). Under 600 px blir de 64 px med `--t-brod`, så elleve rom
+  får plass på en telefon. Der bare ett svar finnes,
   går trykket videre. Rom har «Alle rom», som går rett videre, og en blå
   **Neste**.
 - **Tilbake** er nøytral, står til venstre og husker valgene (som Neste og
   Tilbake i Økonomi). Lukk står øverst.
 - Linja under tittelen viser det som er valgt så langt.
-- Oppstart er «Nå» eller «Senere i dag». Senere viser time og minutt og en
-  blå **Start kl. 14:00**. Det er en start, ikke en lagring, selv om det
-  lagres som en plan.
+- **Ingenting er forhåndsmarkert.** Valgt-fargen betyr «valgt nå». Et blått
+  felt fra forrige gang ble lest som det roboten står på i appen (Magne,
+  4. desember 2026).
+- Oppstart er «Nå», «Senere i dag» eller «Fast tidsplan». Senere i dag viser
+  time og minutt og en blå **Start kl. 14:00**: det er en start, ikke en
+  lagring, selv om det lagres som en plan. Fast tidsplan viser dagene, time
+  og minutt og en grønn **Lagre**, som Lagre i planskjemaet.
 
 **Robotvinduet er stell og tidsplaner.** Raden og «Flere valg» (tekst uten
 flate) åpner det. Der står knappene etter tilstanden, Tøm støvbeholder,
