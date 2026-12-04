@@ -2410,6 +2410,23 @@ pc» fikk den ikke. **Kjøkken dash har ikke rammen** – ikke rørt.
     (riktige verdier sendt), plan laget, endret og slettet (med
     spørsmål), og Pause på raden. Ingen konsollfeil. **Ikke prøvd på
     ekte**: se toppblokka.
+  - **Programmene** (samme kveld; Magne: «noen standardprogram som står
+    på forsiden. Frykter alle valgene er demotiverende for noen»). Store
+    blå knapper i Støvsugere-kortet (Magnes valg), og ett trykk starter.
+    Under Neamvac I står «Hele kjelleren». Under Neamvac II står «Hele
+    hovedetasjen» og «Kjøkken og stue». Nederst står «Rask støvsuging»,
+    som sender begge robotene med bare Støvsug og Fast.
+    - De andre programmene bruker Støv & Mopp, Balansert, Vannflyt
+      Middels, Standard og ×1.
+    - Programmene står fast i koden (`NVC_PROGRAM`). Robotene finnes på
+      navnet, og rommene på navnet i kartet («alle» er alle rommene
+      kartet har nå).
+    - Knappene vises bare når robotene programmet bruker er ledige.
+    - Et program med to roboter sender den andre fire sekunder etter den
+      første: begge går gjennom den samme variabelen i Homey.
+    - Start på raden er blitt «Flere valg» (tekst uten flate), som åpner
+      dialogen.
+    - Prøvd lokalt med testdata.
 - **Lesetimer på Andrea dash** (`andrea.html`, 23. november; Magne: «Til
   høyre for fagknappen. Samme funksjon som matlagingstimer med ikon og
   roterende blått ved klokken»). Pilleknappen `#lesetidKnapp`, med

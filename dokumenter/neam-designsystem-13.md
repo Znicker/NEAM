@@ -1849,6 +1849,13 @@ Neamvac I og II (Roborock Saros 20), på Huset-sida på Kjøkken dash. Bygget
 ikonet, status, batteri og varsler. Raden åpner en dialog med resten. Alle
 valgene for to roboter får ikke plass i en tredjedel av skjermen.
 
+**Programmene først, valgene bak.** Under hver robot står ferdige programmer
+som store blå knapper, og ett trykk starter. Et program som bruker begge
+robotene, står nederst. Alle valgene ligger bak «Flere valg» (tekst uten
+flate), fordi mange valg skremmer bort den som bare vil ha det rent (Magne,
+4. desember 2026). Programknappene vises bare når robotene de bruker er
+ledige.
+
 **Som Neamow:** knappene følger tilstanden og er blå (Pause og Stasjon når
 den rengjør, Fortsett og Stasjon på pause, Start hjemme).
 Tidsplanene står som tekst med en oker **Endre**. **Ny tidsplan** og

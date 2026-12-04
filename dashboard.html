@@ -213,6 +213,15 @@ body{
 .nvc-knapper{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .nvc-knapper .dlg-knapp{padding:12px 20px}
 .nvc-rad.borte{opacity:.6}
+/* Programmene: store blaa knapper under roboten - ett trykk starter. */
+.nvc-program{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.nvc-program .dlg-knapp{flex:1 1 140px;min-height:56px;padding:12px 18px}
+/* «Flere valg» tar deg et sted - tekst uten flate (designsystemet,
+   «Formregelen»). */
+.nvc-flere{
+  background:none;border:none;padding:10px 4px;cursor:pointer;
+  color:var(--aksent);font-family:inherit;font-size:var(--t-brod);font-weight:700;
+}
 
 /* Dialogen: rom, Roborock-appens innstillinger, Start og tidsplanene.
    Valgt har «valgt»-fargen, som et valgt omraade paa Neamow. */
@@ -4224,7 +4233,7 @@ function nvcTilstandKnapper(d, s, medStart){
   if(s.tilstand === 'pause')  return k('FORTSETT', 'Fortsett') + k('HJEM', 'Stasjon');
   if(s.tilstand === 'ute')    return k('HJEM', 'Stasjon');
   if(s.tilstand === 'hjemme' && medStart){
-    return '<button type="button" class="dlg-knapp ja" data-nvc-apne="' + esc(d.id) + '">Start</button>';
+    return '<button type="button" class="nvc-flere" data-nvc-apne="' + esc(d.id) + '">Flere valg</button>';
   }
   return '';
 }
@@ -4236,6 +4245,64 @@ function nvcStatusHtml(d){
     + s.varsler.map(function(v){ return '<span class="nvc-varsel">' + esc(v) + '</span>'; }).join('');
 }
 
+/* ---------- Programmene ----------
+   Magne, 4. desember 2026: «noen standardprogram som står på forsiden.
+   Frykter alle valgene er demotiverende for noen». Ett trykk starter;
+   alle valgene ligger bak «Flere valg». Robotene finnes paa navnet, og
+   rommene paa navnet i kartet - 'alle' er alle rommene kartet har naa.
+   Faste i koden foreloepig («de kan endres senere»). */
+const NVC_PROGRAM = [
+  { navn:'Hele hovedetasjen', jobber:[
+      { robot:'Neamvac II', rom:'alle', modus:'1', sug:'102', vann:'235', route:'300', antall:'1' } ] },
+  { navn:'Kjøkken og stue', jobber:[
+      { robot:'Neamvac II', rom:['kjøkken', 'stue'], modus:'1', sug:'102', vann:'235', route:'300', antall:'1' } ] },
+  { navn:'Hele kjelleren', jobber:[
+      { robot:'Neamvac I', rom:'alle', modus:'1', sug:'102', vann:'235', route:'300', antall:'1' } ] },
+  { navn:'Rask støvsuging', jobber:[
+      { robot:'Neamvac I',  rom:'alle', modus:'0', sug:'102', vann:'235', route:'304', antall:'1' },
+      { robot:'Neamvac II', rom:'alle', modus:'0', sug:'102', vann:'235', route:'304', antall:'1' } ] }
+];
+function nvcRobotNavn(navn){ return nvcRoboter().filter(function(d){ return d.name === navn; })[0] || null; }
+/* Romnumrene for en jobb, i kartets rekkefoelge. */
+function nvcJobbRom(d, j){
+  const rom = nvcRom(d);
+  if(j.rom === 'alle') return rom.map(function(r){ return r.id; });
+  return rom.filter(function(r){ return j.rom.indexOf(r.navn.toLowerCase()) !== -1; })
+            .map(function(r){ return r.id; });
+}
+/* Et program vises bare naar alle robotene det bruker er ledige og har
+   rommene - en knapp som ikke virker er verre enn ingen knapp. */
+function nvcProgramKlart(p){
+  return p.jobber.every(function(j){
+    const d = nvcRobotNavn(j.robot);
+    if(!d) return false;
+    const t = nvcStatus(d).tilstand;
+    return (t === 'hjemme' || t === 'ute') && !nvcRadSvar[d.id] && nvcJobbRom(d, j).length > 0;
+  });
+}
+function nvcProgramHtml(hvilke){
+  const knapper = NVC_PROGRAM.map(function(p, i){
+    if(!hvilke(p) || !nvcProgramKlart(p)) return '';
+    return '<button type="button" class="dlg-knapp ja" data-nvc-prog="' + i + '">' + esc(p.navn) + '</button>';
+  }).join('');
+  return knapper ? '<div class="nvc-program">' + knapper + '</div>' : '';
+}
+/* Jobbene sendes etter hverandre med fire sekunders mellomrom: begge
+   gaar gjennom den samme variabelen i Homey, og to skrivinger samtidig
+   kunne gitt begge robotene den siste. */
+async function nvcProgramStart(i){
+  const p = NVC_PROGRAM[i];
+  if(!p || !nvcProgramKlart(p)) return;
+  for(let n = 0; n < p.jobber.length; n++){
+    const j = p.jobber[n];
+    const d = nvcRobotNavn(j.robot);
+    if(!d) continue;
+    if(n > 0) await new Promise(function(r){ setTimeout(r, 4000); });
+    await nvcSend(d.id, 'START', { rom: nvcJobbRom(d, j).join(','), modus: j.modus, sug: j.sug,
+                                   vann: j.vann, route: j.route, antall: j.antall });
+  }
+}
+
 /* ---------- Kortet paa Huset-sida ---------- */
 function nvcTegn(){
   const el = $('husStov');
@@ -4244,14 +4311,19 @@ function nvcTegn(){
   if(!rob.length){
     el.innerHTML = '<div class="tom">' + (Object.keys(enheter || {}).length ? 'Fant ingen støvsugere i Homey.' : 'Henter …') + '</div>';
   }else{
+    const navn = rob.map(function(d){ return d.name; });
     el.innerHTML = rob.map(function(d){
       const s = nvcStatus(d);
       return '<div class="nvc-rad' + (s.tilstand === 'borte' ? ' borte' : '') + '" data-nvc-rad="' + esc(d.id) + '"'
         + ' role="button" tabindex="0" aria-label="' + esc(d.name) + ': velg rom og innstillinger">'
         + nvcIkon(d, 512)
         + '<span class="nvc-tekst">' + nvcStatusHtml(d) + '</span>'
-        + '<span class="nvc-knapper">' + nvcTilstandKnapper(d, s, true) + '</span></div>';
-    }).join('');
+        + '<span class="nvc-knapper">' + nvcTilstandKnapper(d, s, true) + '</span></div>'
+        + nvcProgramHtml(function(p){ return p.jobber.length === 1 && p.jobber[0].robot === d.name; });
+    }).join('')
+    + nvcProgramHtml(function(p){
+        return p.jobber.length > 1 && p.jobber.every(function(j){ return navn.indexOf(j.robot) !== -1; });
+      });
   }
   if(nvcApen) nvcTegnTopp();
 }
@@ -4262,6 +4334,8 @@ function nvcKobleKort(){
   el.addEventListener('click', function(ev){
     const kmd = ev.target.closest('[data-nvc-kmd]');
     if(kmd){ nvcSend(kmd.getAttribute('data-nvc-id'), kmd.getAttribute('data-nvc-kmd')); return; }
+    const prog = ev.target.closest('[data-nvc-prog]');
+    if(prog){ nvcProgramStart(Number(prog.getAttribute('data-nvc-prog'))); return; }
     const rad = ev.target.closest('[data-nvc-apne], [data-nvc-rad]');
     if(rad) nvcApne(rad.getAttribute('data-nvc-apne') || rad.getAttribute('data-nvc-rad'));
   });
