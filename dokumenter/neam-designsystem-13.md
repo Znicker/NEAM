@@ -1840,6 +1840,29 @@ venter 15 minutter av seg selv, og kortet viser hva som skjedde og en
 knapp for å logge inn på nytt – ikke bare en feilmelding. En feil man
 ikke kan gjøre noe med, er en feil man slutter å lese.
 
+## Støvsugerne
+
+Neamvac I og II (Roborock Saros 20), på Huset-sida på Kjøkken dash. Bygget
+4. desember 2026; veien gjennom Homey står i kartleggingen.
+
+**Robotrad og dialog** (Magnes valg). Kortet har én stor rad per robot, med
+ikonet, status, batteri og varsler. Raden åpner en dialog med resten. Alle
+valgene for to roboter får ikke plass i en tredjedel av skjermen.
+
+**Som Neamow:** knappene følger tilstanden og er blå (Pause og Stasjon når
+den rengjør, Fortsett og Stasjon på pause, Start hjemme).
+Tidsplanene står som tekst med en oker **Endre**. **Ny tidsplan** og
+**Lagre** er grønne, Avbryt er nøytral og går rett ut, og **Slett** er rød
+og spør først.
+
+**Valgene er knapper, ikke nedtrekk** – store, som i Roborock-appen. Valgt
+har «valgt»-fargen (`--aksent-lys` med `--aksent`-kant), som et valgt område
+på Neamow. Det som ikke gjelder modusen, skjules: Sugekraft ved Mopp, og
+Vannflyt ved Støvsug. Bare klokkeslettet i en plan er nedtrekk.
+
+**Navnene er appens**, også de engelske: «Støv & Mopp», «Route», «Fast».
+Aldri et ord vi fant på.
+
 ## Kalender
 
 **Måned på stående telefon** (21. november 2026, Magne med et

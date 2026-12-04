@@ -436,6 +436,93 @@ export async function onRequestPost({ request, env }){
     return svar({ ok:true });
   }
 
+  /* ---------- Stoevsugerne (Neamvac I og II) ----------
+     Roborock Cloud-appen i Homey starter flere rom med flytkort, og
+     flytkort kan ikke Neam kjoere selv (se TV-tastene over). Samme omvei:
+       1. Her skrives Logic-variabelen «Neam støvsuger» som
+            "enhet|START|rom|modus|sug|vann|route|antall|tidspunkt"
+          eller "enhet|PAUSE|tidspunkt" (FORTSETT, HJEM, TOM, VASK, FINN).
+       2. Flyten «Neam støvsuger» kjoerer HomeyScript-skriptet «neam-stov»
+          med verdien. Skriptet sjekker det samme som her, setter
+          innstillingene og kjoerer kortet.
+     Tidsplanene ligger som JSON i variabelen «Neam støvsugerplan».
+     Flyten «Neam støvsugerplan» kjoerer «neam-stov-plan» hvert minutt,
+     og det skriptet starter «neam-stov» naar det er tid. Homey kjoerer
+     planene, saa de virker selv om ingen skjerm staar paa (Magne,
+     4. desember 2026).
+     Bygget med Magnes ja 4. desember 2026 («dette kan vel du ordne i
+     script?»). Verdiene er Roborock-appens navn - se «neam-stov». */
+  const STOV_VARIABEL = 'fcb36620-bc46-4532-9b2f-9206e1fa3764';
+  const STOV_PLAN_VARIABEL = 'd066d26e-c1e8-4cd2-ac8c-162b170f83de';
+  const STOV_VALG = {
+    modus:  ['0', '1', '2', '3'],
+    sug:    ['101', '102', '103', '104'],
+    vann:   ['200', '221', '225', '230', '235', '240', '245', '250'],
+    route:  ['300', '301', '304'],
+    antall: ['1', '2']
+  };
+  const STOV_ROM = /^[0-9]{1,2}(,[0-9]{1,2}){0,19}$/;
+  const STOV_ENHET = /^[0-9a-f-]{36}$/i;
+  /* Startverdiene for én kjoering eller én plan - null hvis noe er galt. */
+  function stovStart(x){
+    const rom = String(x && x.rom || '');
+    if(!STOV_ROM.test(rom)) return null;
+    const ut = { rom: rom };
+    for(const k of Object.keys(STOV_VALG)){
+      const v = String(x[k]);
+      if(STOV_VALG[k].indexOf(v) === -1) return null;
+      ut[k] = v;
+    }
+    return ut;
+  }
+  if(hva === 'stov'){
+    const id = String(inn.enhet || '');
+    const kommando = String(inn.kommando || '');
+    if(!STOV_ENHET.test(id)) return svar({ ok:false, feil:'Ugyldig enhet' });
+    let verdi;
+    if(kommando === 'START'){
+      const s = stovStart(inn);
+      if(!s) return svar({ ok:false, feil:'Ugyldige valg' });
+      verdi = [id, 'START', s.rom, s.modus, s.sug, s.vann, s.route, s.antall, Date.now()].join('|');
+    }else if(['PAUSE', 'FORTSETT', 'HJEM', 'TOM', 'VASK', 'FINN'].indexOf(kommando) !== -1){
+      verdi = [id, kommando, Date.now()].join('|');
+    }else{
+      return svar({ ok:false, feil:'Ukjent kommando' });
+    }
+    const r = await motHomey(env, epost, '/api/manager/logic/variable/' + STOV_VARIABEL,
+                             { method:'PUT', body:{ value: verdi } });
+    if(r.feil) return svar({ ok:false, feil:r.feil, maaGodkjenne: !!r.maaGodkjenne });
+    return svar({ ok:true });
+  }
+  /* Planene: uten `planer` leses de, med `planer` skrives hele lista. */
+  if(hva === 'stovplan'){
+    const sti = '/api/manager/logic/variable/' + STOV_PLAN_VARIABEL;
+    if(!Array.isArray(inn.planer)){
+      const r = await motHomey(env, epost, sti);
+      if(r.feil) return svar({ ok:false, feil:r.feil, maaGodkjenne: !!r.maaGodkjenne });
+      let planer = [];
+      try{ planer = JSON.parse((r.data && r.data.value) || '[]'); }catch(e){ planer = []; }
+      return svar({ ok:true, planer: Array.isArray(planer) ? planer : [] });
+    }
+    if(inn.planer.length > 30) return svar({ ok:false, feil:'For mange planer' });
+    const planer = [];
+    for(const p of inn.planer){
+      const s = stovStart(p || {});
+      const dager = Array.isArray(p && p.dager) ? p.dager.map(Number) : [];
+      if(!s || !STOV_ENHET.test(String(p.enhet || ''))
+         || !/^[a-z0-9]{1,20}$/i.test(String(p.id || ''))
+         || !/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(String(p.tid || ''))
+         || !dager.length || dager.some(function(d){ return !(d >= 1 && d <= 7 && d % 1 === 0); })){
+        return svar({ ok:false, feil:'Ugyldig plan' });
+      }
+      planer.push(Object.assign({ id: String(p.id), enhet: String(p.enhet), dager: dager,
+                                  tid: String(p.tid), paa: p.paa !== false }, s));
+    }
+    const r = await motHomey(env, epost, sti, { method:'PUT', body:{ value: JSON.stringify(planer) } });
+    if(r.feil) return svar({ ok:false, feil:r.feil, maaGodkjenne: !!r.maaGodkjenne });
+    return svar({ ok:true, planer: planer });
+  }
+
   /* ---------- WebRTC: tilbud inn, svar ut ----------
      Nettleseren lager et tilbud (SDP), vi sender det videre til Homey,
      og Homey svarer med sitt. Deretter gaar selve videostroemmen DIREKTE

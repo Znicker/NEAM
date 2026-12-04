@@ -2354,6 +2354,62 @@ pc» fikk den ikke. **Kjøkken dash har ikke rammen** – ikke rørt.
     skjules, flyttes eller grupperes der, gjelder på sida også. Det finnes
     bare én måte å redigere på (Magne valgte det framfor redigering rett
     på sida).
+- **Støvsugerne Neamvac I og II på Huset-sida** (`dashboard.html`,
+  `functions/api/homey.js`, 4. desember). Magne: velge rom, «støv, så
+  mopp, støv & mopp, mopp og støvsug», sugekraft, vannflyt,
+  rengjøringsantall og grundighet, «bruk begrepene i appen», tidsplaner,
+  og «returner til base, tøm støvsuger og vask mopper».
+  - **Veien:** Homey, ikke Roborock direkte. Roborock-veien er ikke
+    offisiell, og en sperre (kode 5, del 56) ville tatt Neamow med seg på
+    samme konto. Roborock Cloud-appen starter flere rom bare med
+    flytkort, og dem kan ikke Neam kjøre (`homey.flow`, «Missing
+    Scopes»). Samme omvei som TV-tastene, med Magnes ja («dette kan vel
+    du ordne i script?»):
+    - `homey.js` `hva:'stov'` skriver Logic-variabelen **«Neam
+      støvsuger»** (`enhet|START|rom|modus|sug|vann|route|antall|tid`,
+      eller `enhet|PAUSE|tid`, også FORTSETT, HJEM, TOM, VASK og FINN).
+    - Flyten **«Neam støvsuger»** kjører HomeyScript **`neam-stov`**.
+      Skriptet sjekker verdiene på nytt, setter `clean_mode`,
+      `suction_power`, `scrub_intensity` og `mop_route` på roboten og
+      kjører kortet «Clean one or more rooms» (`clean_room`).
+    - Kortet med innstillinger (`clean_rooms_with_config`) ble valgt
+      bort: det har verken «Støvsug, så mopp» eller alle åtte trinnene i
+      Vannflyt.
+    - Prøvd uten å starte noe («TEST|» foran): variabel → flyt → skript
+      svarte riktig for begge robotene.
+  - **Tidsplanene kjøres av Homey** (Magnes valg): JSON i variabelen
+    **«Neam støvsugerplan»** (`hva:'stovplan'` leser, og skriver hele
+    lista). Flyten **«Neam støvsugerplan»** kjører **`neam-stov-plan`**
+    hvert minutt. Skriptet starter `neam-stov` når dag og klokkeslett
+    stemmer (Europe/Oslo), høyst én gang per plan og minutt, og hopper
+    over en robot som alt er i gang.
+  - **Navnene er appens**, lest av Magnes skjermopptak. Tallene er Homeys,
+    og Neamvac I bekreftet Turbo = 103 og Høy = 245:
+    - Modus: 3 Støvsug, så mopp · 1 Støv & Mopp · 2 Mopp · 0 Støvsug.
+    - Sugekraft: 101 Stille · 102 Balansert · 103 Turbo · 104 Maks.
+    - Vannflyt: 221 Litt · 225 Lav · 230 Forsiktig · 235 Middels ·
+      240 Moderat · 245 Høy · 250 Ekstrem, og 200 Av ved Støvsug.
+    - Rengjøringsantall: ×1 · ×2.
+    - Route: 304 Fast · 300 Standard · 301 Grundig (usikker, se
+      toppblokka).
+  - **Kortet** (`nvcTegn`): én rad per robot med ikonet, status, batteri
+    og varsler. Knappene følger tilstanden (Pause og Stasjon når den
+    rengjør, Fortsett og Stasjon på pause, Start hjemme). Raden åpner
+    dialogen (`nvcApne`).
+  - **Dialogen:** knappene etter tilstanden, Tøm støvbeholder og Vask
+    mopper. Under står rommene fra kartet, Modus, Sugekraft (skjult ved
+    Mopp), Vannflyt (skjult ved Støvsug), Rengjøringsantall, Route og
+    Start. Nederst er Tidsplaner, med Endre per plan og Ny tidsplan.
+    Planskjemaet bruker de samme valgene, pluss dager og tid. Siste valg
+    huskes per robot på skjermen (`neam-stov-valg` i localStorage).
+  - **Tilstanden** settes sammen av `is_cleaning`, `pause_clean`, `dock`
+    og `battery_charging_state`. Homey har ingen samlet tilstand for
+    robotene. Dataene kommer med resten av Huset-sida
+    (`hskInneTegnet`).
+  - **Prøvd lokalt** med testdata: kortet, dialogen, rom og modus, Start
+    (riktige verdier sendt), plan laget, endret og slettet (med
+    spørsmål), og Pause på raden. Ingen konsollfeil. **Ikke prøvd på
+    ekte**: se toppblokka.
 - **Lesetimer på Andrea dash** (`andrea.html`, 23. november; Magne: «Til
   høyre for fagknappen. Samme funksjon som matlagingstimer med ikon og
   roterende blått ved klokken»). Pilleknappen `#lesetidKnapp`, med
@@ -2516,11 +2572,21 @@ på ekte** (`felles-hus.js ?v=31`, og `?v=32` med Endre-knappen, på alle 18 sid
     Jul-boksen, og virker langt trykk?
 - **Neamvac I og II** (Roborock Saros 20, Roborock Cloud-appen i Homey,
   klasse `vacuumcleaner`):
-  - Venter på at kartleggingen blir ferdig og rommene rettes i
-    Roborock-appen, deretter «Refresh rooms» i Homey.
-  - Ikonene ligger klare: `bilder/ikoner/neamvac-1.png` (I) og
-    `neamvac-2.png` (II), 512 px, ikke brukt ennå. Steg 2 er
-    støvsugerkortene og timeren. Steg 3 er Neam-verktøyene.
+  - Rommene kom etter «Refresh rooms» i Homey: II (hovedetasjen) har
+    stue, soverom, vaskerom, balkong, gang hovedetasje, bad, Andrea sitt
+    rom og kjøkken. I (kjelleren) har yttergang kjeller, gang kjeller,
+    treningsrom, kontor, bad kjeller, Emma sitt rom og kjellerstue.
+  - **Steg 2 er bygget** (se under). Steg 3 er Neam-verktøyene.
+  - **Må prøves på ekte:**
+    - **Første kjøring fra Neam.** Får roboten innstillingene vi setter,
+      eller vinner Roborock-appens innstillinger per rom? Det står
+      «Treningsrom» øverst i appens ark, så de kan være per rom.
+    - **Hvilken Route er Grundig?** Homey har 301 og 303 (to «deep»), og
+      viste 300 mens appen sto på Grundig. Neam sender 301.
+    - **Tidsplanene:** at en plan starter roboten til tiden.
+    - **Batteriet på Neamvac II** sto på 12–13 % i over en time mens Homey
+      sa «charging». Sjekk i appen om den faktisk lader.
+  - **Rydd etter prøven:** HomeyScript `neam-stov-test` (testskript) slettes.
   - Kart: Homey gir ikke kart eller posisjon (`images` tom,
     `position_x/y` null), så det må eventuelt komme via `roborock.js`.
     Det er en egen prøve.
