@@ -1849,15 +1849,30 @@ Neamvac I og II (Roborock Saros 20), på Huset-sida på Kjøkken dash. Bygget
 ikonet, status, batteri og varsler. Raden åpner en dialog med resten. Alle
 valgene for to roboter får ikke plass i en tredjedel av skjermen.
 
-**Programmene først, valgene bak.** Under hver robot står ferdige programmer
-som store blå knapper, og ett trykk starter. Et program som bruker begge
-robotene, står nederst. Alle valgene ligger bak «Flere valg» (tekst uten
-flate), fordi mange valg skremmer bort den som bare vil ha det rent (Magne,
-4. desember 2026). Programknappene vises bare når robotene de bruker er
-ledige.
+**Guiden, ett spørsmål om gangen.** Mange valg på én gang skremmer bort den
+som bare vil ha det rent (Magne, 4. desember 2026). Under hver robot står
+etasjen som en stor blå knapp (**Hovedetasje**, **Kjeller**), og den åpner
+guiden. Et program som bruker begge robotene («Rask støvsuging»), står
+nederst. Knappene vises bare når robotene er ledige.
+- Stegene: Rom → Modus → Sugekraft → Vannflyt → Route →
+  Rengjøringsantall → Oppstart. Det som ikke gjelder modusen, hoppes over.
+- Valgene i guiden er store ruter i et rutenett. Der bare ett svar finnes,
+  går trykket videre. Rom har «Alle rom», som går rett videre, og en blå
+  **Neste**.
+- **Tilbake** er nøytral, står til venstre og husker valgene (som Neste og
+  Tilbake i Økonomi). Lukk står øverst.
+- Linja under tittelen viser det som er valgt så langt.
+- Oppstart er «Nå» eller «Senere i dag». Senere viser time og minutt og en
+  blå **Start kl. 14:00**. Det er en start, ikke en lagring, selv om det
+  lagres som en plan.
+
+**Robotvinduet er stell og tidsplaner.** Raden og «Flere valg» (tekst uten
+flate) åpner det. Der står knappene etter tilstanden, Tøm støvbeholder,
+Vask mopper og Tidsplaner. Planskjemaet har alle valgene på én gang, fordi
+en plan lages sjelden og med omtanke.
 
 **Som Neamow:** knappene følger tilstanden og er blå (Pause og Stasjon når
-den rengjør, Fortsett og Stasjon på pause, Start hjemme).
+den rengjør, Fortsett og Stasjon på pause; hjemme starter etasjeknappen).
 Tidsplanene står som tekst med en oker **Endre**. **Ny tidsplan** og
 **Lagre** er grønne, Avbryt er nøytral og går rett ut, og **Slett** er rød
 og spør først.

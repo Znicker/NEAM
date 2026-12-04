@@ -505,18 +505,27 @@ export async function onRequestPost({ request, env }){
       return svar({ ok:true, planer: Array.isArray(planer) ? planer : [] });
     }
     if(inn.planer.length > 30) return svar({ ok:false, feil:'For mange planer' });
+    /* En engangsstart («Senere i dag» i guiden, Magne 4. desember 2026)
+       har `dato` i stedet for dager, og «neam-stov-plan» kjoerer den bare
+       den dagen. Passerte engangsstarter ryddes bort her, ved neste
+       skriving - skriptet i Homey skriver aldri lista selv. */
+    const iDag = new Intl.DateTimeFormat('sv-SE', { timeZone:'Europe/Oslo' }).format(new Date());
     const planer = [];
     for(const p of inn.planer){
       const s = stovStart(p || {});
+      const dato = p && p.dato !== undefined ? String(p.dato) : '';
       const dager = Array.isArray(p && p.dager) ? p.dager.map(Number) : [];
       if(!s || !STOV_ENHET.test(String(p.enhet || ''))
          || !/^[a-z0-9]{1,20}$/i.test(String(p.id || ''))
          || !/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(String(p.tid || ''))
-         || !dager.length || dager.some(function(d){ return !(d >= 1 && d <= 7 && d % 1 === 0); })){
+         || (dato ? !/^20[0-9]{2}-[01][0-9]-[0-3][0-9]$/.test(dato)
+                  : (!dager.length || dager.some(function(d){ return !(d >= 1 && d <= 7 && d % 1 === 0); })))){
         return svar({ ok:false, feil:'Ugyldig plan' });
       }
-      planer.push(Object.assign({ id: String(p.id), enhet: String(p.enhet), dager: dager,
-                                  tid: String(p.tid), paa: p.paa !== false }, s));
+      if(dato && dato < iDag) continue;
+      planer.push(Object.assign({ id: String(p.id), enhet: String(p.enhet) },
+                                dato ? { dato: dato } : { dager: dager },
+                                { tid: String(p.tid), paa: p.paa !== false }, s));
     }
     const r = await motHomey(env, epost, sti, { method:'PUT', body:{ value: JSON.stringify(planer) } });
     if(r.feil) return svar({ ok:false, feil:r.feil, maaGodkjenne: !!r.maaGodkjenne });

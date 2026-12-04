@@ -2427,6 +2427,37 @@ pc» fikk den ikke. **Kjøkken dash har ikke rammen** – ikke rørt.
     - Start på raden er blitt «Flere valg» (tekst uten flate), som åpner
       dialogen.
     - Prøvd lokalt med testdata.
+  - **Guiden** (samme kveld; Magne: «en guide. To knapper hovedetasje +
+    kjeller. Så kan man velge hvilke rom et, flere eller alle. Deretter
+    type rengjøring … Til sist grundighet og antall ganger … knappene
+    forsvinner når ny kommer frem. Tilbakeknapp»).
+    - **Hovedetasje** (Neamvac II) og **Kjeller** (Neamvac I) tok plassen
+      til «Hele hovedetasjen», «Kjøkken og stue» og «Hele kjelleren».
+      Bare «Rask støvsuging» er igjen av programmene. Knappene vises på
+      samme vilkår som et program.
+    - **Stegene** (`nvcGuide…`): Rom (med «Alle rom», som går rett
+      videre) → Modus → Sugekraft (ikke ved Mopp) → Vannflyt (ikke ved
+      Støvsug) → Route → Rengjøringsantall → Oppstart.
+      - Der det bare finnes ett svar, går trykket videre. Rom har Neste.
+      - Tilbake husker valgene, og forrige valg for roboten er markert.
+      - Linja øverst viser det som er valgt så langt.
+    - **Oppstart:** «Nå» eller «Senere i dag» (Magnes valg), med time og
+      minutt og knappen «Start kl. 14:00».
+      - Senere i dag lagres som en **engangsplan** med `dato` i stedet
+        for `dager`. `homey.js` godtar dato og rydder bort passerte ved
+        neste skriving. `neam-stov-plan` i Homey kjører en dato-plan bare
+        den dagen, og skriver aldri lista selv.
+      - Raden viser «starter kl. 14:00». Planene hentes når sida starter.
+      - Engangsplanen står i Tidsplaner som «I dag · 14:00», og kan
+        endres eller slettes der.
+    - **Robotvinduet** (Magnes valg) er nå bare stell og tidsplaner:
+      knappene etter tilstanden, Tøm støvbeholder, Vask mopper og
+      Tidsplaner. Start med alle valgene er fjernet. Planskjemaet har
+      fortsatt alle valgene.
+    - Prøvd lokalt med testdata: alle stegene, Tilbake, Nå med Alle rom,
+      Senere i dag (riktig plan sendt, raden viste «starter kl.»), og
+      engangsplanen i Tidsplaner og planskjemaet. `neam-stov-plan` er
+      lagret i Homey med dato-støtte, men ikke kjørt.
 - **Lesetimer på Andrea dash** (`andrea.html`, 23. november; Magne: «Til
   høyre for fagknappen. Samme funksjon som matlagingstimer med ikon og
   roterende blått ved klokken»). Pilleknappen `#lesetidKnapp`, med
@@ -2600,7 +2631,8 @@ på ekte** (`felles-hus.js ?v=31`, og `?v=32` med Endre-knappen, på alle 18 sid
       «Treningsrom» øverst i appens ark, så de kan være per rom.
     - **Hvilken Route er Grundig?** Homey har 301 og 303 (to «deep»), og
       viste 300 mens appen sto på Grundig. Neam sender 301.
-    - **Tidsplanene:** at en plan starter roboten til tiden.
+    - **Tidsplanene:** at en plan starter roboten til tiden. Det samme
+      gjelder «Senere i dag» i guiden (engangsplan med `dato`).
     - **Batteriet på Neamvac II** sto på 12–13 % i over en time mens Homey
       sa «charging». Sjekk i appen om den faktisk lader.
   - **Rydd etter prøven:** HomeyScript `neam-stov-test` (testskript) slettes.
