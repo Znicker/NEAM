@@ -174,7 +174,7 @@ kalender, navigasjon), `felles-hus.js` (Homey: dør, kamera, røykvarslere),
 
 **Siste leverte versjoner:** `felles-neam.js ?v=97`, `felles-neam.css
 ?v=92`, `felles-tale.js ?v=5`, `felles-skriv.js ?v=16`, `felles-lesalt.js
-?v=16`, `felles-hus.js ?v=31`, `felles-ms.js ?v=2`, `felles-data.js ?v=5`,
+?v=16`, `felles-hus.js ?v=32`, `felles-ms.js ?v=2`, `felles-data.js ?v=5`,
 `felles-graph.js ?v=3`, `felles-rot.css ?v=6`, `felles-knapper.css ?v=1`,
 `felles-topp.js ?v=15`, `felles-topp.css ?v=18`;
 alle ni sidene pluss `neamow.html`, `andrea-matte.html`, `andrea-diktat.html`,
@@ -200,7 +200,7 @@ gjaldt de gamle merkene, som ikke lenger lenkes fra noen side.
 
 **Brente numre – gjenbruk aldri:** neam.js 24–26 og 29–96; neam.css til og
 med 91; data.js 1–4; rot.css 2–5; knapper `?v=1`; **lesalt 1–15, skriv 1–15,
-hus `?v=1–30`, ms `?v=1`, tale 1–4, graph 1–2, topp 1–14, topp.css 1–17**, og ikonene `?v=1` (se over). (1. november: hus 13–16
+hus `?v=1–31`, ms `?v=1`, tale 1–4, graph 1–2, topp 1–14, topp.css 1–17**, og ikonene `?v=1` (se over). (1. november: hus 13–16
 og 18–20 og neam.css 67–72 er Rommene, hus 17 er Neamows hagebilde.
 2. november: **hus 21 og neam.css 73 ble aldri levert** – en annen økt
 committet `dashboard.html` (`2532426`) med versjonsløftet fra arbeidstreet
@@ -2344,6 +2344,16 @@ pc» fikk den ikke. **Kjøkken dash har ikke rammen** – ikke rørt.
   - **Testet lokalt** med testdata: sveip begge veier, prikkene, hvilen,
     bryterne, Vask med tid og fremdrift, og ingen konsollfeil. Ekte
     Homey-data er ikke prøvd før pushen.
+  - **Prøvd på neam.no** etter pushen (Chrome): Stue og Kjøkken ble
+    funnet i Homey, og Vask viste maskinene med ekte tid. Julestjerna
+    vises ikke i Chrome der, fordi gruppa «Julestjerner» er lagret per
+    enhet (`hskOppsett`, localStorage) og ikke finnes i den nettleseren.
+  - **Endre** (`?v=32`, samme dag; Magne: «må ha endreknapp her også»):
+    `.knapp-endre` i tittelen på Stue og kjøkken kaller
+    `window.hskApneRediger`, som åpner Rommene rett i Rediger. Det som
+    skjules, flyttes eller grupperes der, gjelder på sida også. Det finnes
+    bare én måte å redigere på (Magne valgte det framfor redigering rett
+    på sida).
 - **Lesetimer på Andrea dash** (`andrea.html`, 23. november; Magne: «Til
   høyre for fagknappen. Samme funksjon som matlagingstimer med ikon og
   roterende blått ved klokken»). Pilleknappen `#lesetidKnapp`, med
@@ -2496,7 +2506,7 @@ pc» fikk den ikke. **Kjøkken dash har ikke rammen** – ikke rørt.
   en utviklerapp hos Spotify.
 
 **Fra 4. desember 2026 – Huset-sida på Kjøkken dash og Neamvac, må prøves
-på ekte** (`felles-hus.js ?v=31` på alle 18 sidene):
+på ekte** (`felles-hus.js ?v=31`, og `?v=32` med Endre-knappen, på alle 18 sidene):
 - **Huset-sida på kjøkken-iPaden:**
   - Bytter sveip på Middag og Påminnelser side, mens kalenderen fortsatt
     blar mellom dager?

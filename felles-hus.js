@@ -2591,6 +2591,13 @@ window.hskInnebygd = function(el, romNavn){
 };
 /* Siden er blitt synlig (Huset-sida sveipet fram): hent med en gang. */
 window.hskInneNaa = function(){ hskInneOppdater(); };
+/* Endre paa Huset-sida: Rommene aapnes rett i Rediger, saa det som
+   skjules, flyttes eller grupperes der, gjelder paa sida ogsaa (Magne,
+   4. desember 2026: «må ha endreknapp her også»). */
+window.hskApneRediger = async function(){
+  await hskApne();
+  if(hskBak && !hskBak.hidden) hskSettRediger(true);
+};
 
 function hskPlanlegg(ms){
   if(hskTimer){ clearTimeout(hskTimer); hskTimer = null; }
