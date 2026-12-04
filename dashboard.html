@@ -144,6 +144,58 @@ body{
    tilbake - settBredde() styrer begge deler fra ett sted. */
 .rutenett.bred{grid-template-columns:1fr}
 .rutenett.bred .hoyre{display:none}
+.rutenett[hidden]{display:none}
+
+/* ============================================================
+   Huset-sida (Magne, 4. desember 2026: «en liten ekstra side i
+   forbindelse med Kjøkken dash ... støvsugerne, vaskemaskin,
+   tørketrommel, oppvaskmaskin. julelys (i en egen jule boks). alle
+   enheter i stuen» - stue og kjoekken - og «Lag store gode knapper på
+   den siden»). Sveip utenfor kalenderen bytter side, begge veier gaar i
+   ring. Prikkene nederst viser hvor man er, og kan trykkes.
+   ============================================================ */
+.hus-side{grid-template-columns:1fr 1fr 1.25fr}
+.hus-midt{display:flex;flex-direction:column;gap:16px;min-height:0}
+.hus-midt > .kort{flex:0 1 auto}
+.rutenett.hus-inn{animation:hus-inn .22s ease-out}
+@keyframes hus-inn{from{opacity:0;transform:translateX(var(--hus-fra,24px))}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.rutenett.hus-inn{animation:none}}
+.side-prikker{display:flex;justify-content:center;gap:4px;flex-shrink:0;margin:-8px 0 -10px}
+.side-prikker button{
+  width:44px;height:28px;border:none;background:none;padding:0;cursor:pointer;
+  display:grid;place-items:center;-webkit-tap-highlight-color:transparent;
+}
+.side-prikker button span{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.side-prikker button.aktiv span{background:var(--ink)}
+.hus-tekst{color:var(--ink-soft);font-size:var(--t-brod);padding:6px 0}
+/* Vask: én stor rad per maskin, med tiden igjen og fremdriften under
+   (hskIgjenHtml i felles-hus.js, samme som i Rommene). Bare lesing. */
+.hus-maskin{display:grid;grid-template-columns:44px 1fr;gap:4px 14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.hus-maskin:first-child{border-top:none;padding-top:2px}
+.hus-maskin .hsk-ikon{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--boks-mild);color:var(--ink)}
+.hus-maskin .hsk-ikon svg{width:26px;height:26px}
+.hus-maskin-navn{font-size:var(--t-brod);font-weight:700;color:var(--ink)}
+.hus-maskin-tilstand{font-size:var(--t-meta);font-weight:600;color:var(--ink-soft)}
+.hus-maskin .hsk-igjen{grid-column:2}
+/* Jul: stjerna og julelysene som store knapper - ikonet, navnet og
+   tilstanden. Kort trykk slaar av/paa, langt trykk aapner menyen, som
+   da de sto i toppen. */
+.hus-jul{display:flex;flex-direction:column;gap:10px}
+.hus-jul .jst-knapp,.hus-jul .jul-knapp{
+  flex-direction:row;align-items:center;gap:16px;margin:0;width:100%;
+  padding:10px 14px;border-radius:16px;background:var(--boks-mild);text-align:left;
+}
+.hus-jul .jst-ikon,.hus-jul .jul-knapp img{width:72px;height:72px;flex:none}
+.hus-jul-tekst{display:flex;flex-direction:column;gap:2px;min-width:0}
+.hus-jul-navn{font-size:var(--t-brod);font-weight:700;color:var(--ink)}
+.hus-jul-tilstand{font-size:var(--t-meta);font-weight:600;color:var(--ink-soft)}
+.hus-jul .paa .hus-jul-tilstand{color:var(--aksent)}
+/* Stue og kjoekken: rommene fra Rommene, med stoerre brytere. */
+.hus-rom .hsk-rom{margin-bottom:14px}
+.hus-rom .hsk-enhet{padding-top:12px;padding-bottom:12px}
+.hus-rom .hsk-bryter{width:62px;height:36px;border-radius:18px}
+.hus-rom .hsk-bryter span{width:32px;height:32px}
+.hus-rom .hsk-bryter[aria-checked="true"] span{transform:translateX(26px)}
 
 .kort{
   background:var(--paper);
@@ -575,6 +627,8 @@ a.middag:active{opacity:.72}
 
   /* Kolonnene blir en stabel. */
   .rutenett, .rutenett.bred{ display:block; }
+  .rutenett[hidden]{ display:none; }
+  .hus-midt{ display:block; }
   .hoyre{ display:block; }
   .rutenett.bred .hoyre{ display:none; }
   .kort, .hoyre > .kort{ margin-bottom:12px; min-width:0; }
@@ -955,7 +1009,6 @@ select.hu-felt{
 .jst-ikon{width:var(--ntp-flis,84px);height:var(--ntp-flis,84px);display:block}
 .jst-ikon img{width:100%;height:100%;object-fit:contain;display:block}
 .jst-knapp:active .jst-ikon{transform:scale(.96)}
-.jst-knapp:not([hidden]) + .ntp-vaer{margin-left:24px}
 
 /* ---------- Julelysene ute ----------
    Ved siden av stjerna (Magne, 22. november 2026), like stor som den.
@@ -972,28 +1025,6 @@ select.hu-felt{
 .jul-knapp[hidden]{display:none}
 .jul-knapp img{width:var(--ntp-flis,84px);height:var(--ntp-flis,84px);object-fit:contain;display:block;pointer-events:none;-webkit-user-drag:none}
 .jul-knapp:active img,.jul-knapp.holder img{transform:scale(.96)}
-.jst-knapp:not([hidden]) + .jul-knapp{margin-left:14px}
-.jul-knapp:not([hidden]) + .ntp-vaer{margin-left:24px}
-/* Med stjerna og julelysene i full stoerrelse er toppen full under 900 px
-   (iPad staaende, telefon): sidas navn viker - ikonet sier det samme - og
-   luften mellom knappene blir bare radens eget mellomrom. */
-@container (max-width:899px){
-  .ntp-rad:has(.jul-knapp:not([hidden])) .ntp-navn{display:none}
-  .jst-knapp:not([hidden]) + .jul-knapp{margin-left:0}
-  .jul-knapp:not([hidden]) + .ntp-vaer{margin-left:0}
-  .ntp-rad:has(.jul-knapp:not([hidden])) .ntp-iu{padding:0 10px;min-width:0}
-  .ntp-rad:has(.jul-knapp:not([hidden])) .ntp-vaer ~ .ntp-klokke{margin-left:10px}
-}
-/* Telefon: ikonet, stjerna, julelysene og innboksen i Oekonomi faar ikke
-   plass i 56 px ved siden av klokka (Magne, 22. november 2026: «Ble rotete
-   på mobil»). Alt blir like stort som foer, bare 44 px - det minste som er
-   godt aa trykke paa - og innboksen foelger samme maal. */
-@container (max-width:480px){
-  .ntp-rad:has(.jul-knapp:not([hidden])){--ntp-flis:44px;gap:8px}
-  .ntp-rad:has(.jul-knapp:not([hidden])) .ntp-ok .ntp-mat-ikon{width:var(--ntp-flis);height:var(--ntp-flis)}
-  .ntp-rad:has(.jul-knapp:not([hidden])) .ntp-ok .ntp-mat-ikon img{width:32px;height:32px}
-  .ntp-rad:has(.jul-knapp:not([hidden])) .ntp-klokke{margin-left:auto !important}
-}
 .jul-kort{max-width:600px}
 .jul-topp{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px}
 .jul-topp .jul-varm{align-self:center}
@@ -1212,7 +1243,7 @@ select.hu-felt{
 
     <!-- data-uten-kode: kalenderen, dag og uke, kan brukes paa
          kjoekkenskjermen uten kode (felles-neam.js, NEAM_PIN_FRI). -->
-    <div class="kort" data-uten-kode>
+    <div class="kort" id="kalKort" data-uten-kode>
       <div class="kort-tittel">
         <span class="dag-navn" id="dagLabel">I dag</span>
         <span class="vis-bytt" id="visBytt" role="group" aria-label="Visning">
@@ -1288,10 +1319,40 @@ select.hu-felt{
     </div>
   </div>
 
+  <!-- Huset-sida - se «Huset-sida» i skriptet. Enhetsstyring er fri for
+       kode, som Rommene (felles-neam.js, NEAM_PIN_FRI). -->
+  <div class="rutenett hus-side" id="husSide" data-uten-kode hidden>
+    <div class="kort" id="husStovKort">
+      <div class="kort-tittel"><span>Støvsugere</span></div>
+      <div class="kort-kropp" id="husStov">
+        <div class="hus-tekst">Neamvac I og II kommer her når kartene i Roborock-appen er ferdige.</div>
+      </div>
+    </div>
+    <div class="hus-midt">
+      <div class="kort" id="husVaskKort">
+        <div class="kort-tittel"><span>Vask</span></div>
+        <div class="kort-kropp" id="husVask"><div class="tom">Henter …</div></div>
+      </div>
+      <div class="kort" id="husJulKort">
+        <div class="kort-tittel"><span>Jul</span></div>
+        <div class="kort-kropp hus-jul" id="husJul"></div>
+      </div>
+    </div>
+    <div class="kort hus-rom" id="husRomKort">
+      <div class="kort-tittel"><span>Stue og kjøkken</span></div>
+      <div class="kort-kropp" id="husRom"><div class="tom">Henter …</div></div>
+    </div>
+  </div>
+
+  <div class="side-prikker" id="sidePrikker" data-uten-kode role="group" aria-label="Side">
+    <button type="button" class="aktiv" data-side="0" aria-label="Kalenderen" aria-current="true"><span></span></button>
+    <button type="button" data-side="1" aria-label="Huset"><span></span></button>
+  </div>
+
 </div>
 
 <!-- Felles filviser: maa lastes FOER sidens eget skript. -->
-<script src="/felles-hus.js?v=30"></script>
+<script src="/felles-hus.js?v=31"></script>
 <script src="/felles-ms.js?v=2"></script>
 <script src="/felles-data.js?v=5"></script>
 <script src="/felles-lesalt.js?v=16"></script>
@@ -3816,6 +3877,7 @@ function visTilIdag(){
   if(b) b.hidden = (dagOffset === 0);
 }
 function tilbakeTilStandard(){
+  if(husVises()) husBytt(-1);      /* hvilen finner tilbake til kalenderen */
   lvBarn = null;                   /* Lekser-fanen viser begge igjen */
   lukkDetalj();
   lukkHuskeBoble();
@@ -3961,12 +4023,73 @@ function byttDag(steg){
   tegnVisning();
 }
 
+/* ============================================================
+   Huset-sida - se CSS-blokka med samme navn.
+   ============================================================ */
+function husVises(){ return !$('husSide').hidden; }
+
+/* To sider: hver vei gaar i ring. retning: 1 = sveip mot venstre. */
+function husBytt(retning){
+  const tilHus = !husVises();
+  const inn = tilHus ? $('husSide') : $('rutenett');
+  $('husSide').hidden = !tilHus;
+  $('rutenett').hidden = tilHus;
+  inn.style.setProperty('--hus-fra', (retning < 0 ? -24 : 24) + 'px');
+  inn.classList.remove('hus-inn');
+  void inn.offsetWidth;
+  inn.classList.add('hus-inn');
+  $('sidePrikker').querySelectorAll('button').forEach(function(b){
+    const den = (b.dataset.side === '1') === tilHus;
+    b.classList.toggle('aktiv', den);
+    if(den) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current');
+  });
+  if(tilHus && typeof hskInneNaa === 'function') hskInneNaa();
+}
+
+/* Et drag i en glider, et felt eller en fargering er ikke et sveip. */
+function husSveipMal(mal){
+  if(mal && mal.closest && mal.closest('input, select, textarea, .hsk-ring, .hsk-fk')) return function(){};
+  return null;
+}
+
+/* Vask: maskinene i huset (art «maskin» i felles-hus.js - Bosch-maskinene
+   og oppvaskmaskinen), med tilstand og tid igjen. Tegnes hver gang
+   Stue og kjoekken er hentet (hskInneTegnet) - ett oppslag mot Homey. */
+function husVaskTegn(){
+  const el = $('husVask');
+  if(!el || typeof hskEtasjer !== 'function') return;
+  const maskiner = [];
+  hskEtasjer().forEach(function(E){
+    E.rom.forEach(function(r){
+      r.enheter.forEach(function(e){ if(e.art === 'maskin') maskiner.push(e); });
+    });
+  });
+  maskiner.sort(function(a, b){ return a.kort.localeCompare(b.kort, 'nb'); });
+  el.innerHTML = !maskiner.length ? '<div class="tom">Fant ingen maskiner i Homey.</div>'
+    : maskiner.map(function(e){
+        const t = hskTilstand(e);
+        return '<div class="hus-maskin' + (e.d.available === false ? ' hsk-borte' : '') + '">'
+          + '<span class="hsk-ikon" aria-hidden="true">' + hskSymbol('maskin') + '</span>'
+          + '<div><div class="hus-maskin-navn">' + esc(e.kort) + '</div>'
+          + (t ? '<div class="hus-maskin-tilstand">' + esc(t) + '</div>' : '') + '</div>'
+          + hskIgjenHtml(e) + '</div>';
+      }).join('');
+}
+window.hskInneTegnet = husVaskTegn;
+
 /* Sveip paa plankortet. Utslaget maa vaere tydelig vannrett, ellers ville
    vanlig loddrett rulling i lista utloest et dagbytte. */
 function kobleSveip(){
-  ['plan', 'middag', 'huskeIdag'].forEach(function(id){
-    const el = $(id);
-    if(el && el.closest('.kort')) sveipPaa(el.closest('.kort'), byttDag);
+  /* Kalenderen blar mellom dager. Resten bytter side (Magne, 4. desember
+     2026: «sveip utenfor kalender ... man går i ring») - ogsaa middagen
+     og paaminnelsene, som foer blar dager de ogsaa. */
+  sveipPaa($('kalKort'), byttDag);
+  ['kortMiddag', 'kortMerknader', 'kortBarnHuske', 'kortBarnProver', 'husSide'].forEach(function(id){
+    sveipPaa($(id), husBytt, husSveipMal);
+  });
+  $('sidePrikker').addEventListener('click', function(ev){
+    const b = ev.target.closest('button[data-side]');
+    if(b && (b.dataset.side === '1') !== husVises()) husBytt(b.dataset.side === '1' ? 1 : -1);
   });
 }
 
@@ -4098,8 +4221,10 @@ function jstIder(){
 function jstKnapp(){
   let b = $('jstKnapp');
   if(b) return b;
-  const vaer = $('ntpVaer');
-  if(!vaer) return null;
+  /* I Jul-boksen paa Huset-sida fra 4. desember 2026 (Magne: «julelys( i
+     en egen jule boks)» - «vi kan fjerne julelysene fra» toppen). */
+  const boks = $('husJul');
+  if(!boks) return null;
   b = document.createElement('button');
   b.type = 'button';
   b.id = 'jstKnapp';
@@ -4109,12 +4234,13 @@ function jstKnapp(){
   /* Ikonene er Magnes egne (8. november 2026), i bilder/ikoner/ som de
      andre: julestjerne (tent) og julestjerne-av (slukket). Begge hentes
      med en gang, saa bildet ikke blinker tomt foerste gang det byttes. */
-  b.innerHTML = '<span class="jst-ikon">' + neamIkonImg('julestjerne-av', ' width="511" height="512"') + '</span>';
+  b.innerHTML = '<span class="jst-ikon">' + neamIkonImg('julestjerne-av', ' width="511" height="512"') + '</span>'
+    + '<span class="hus-jul-tekst"><span class="hus-jul-navn">Julestjerner i stua</span><span class="hus-jul-tilstand">Henter …</span></span>';
   new Image().src = neamIkonUrl('julestjerne');
   /* Kort trykk: alle av/paa. Langt trykk: menyen med hver stjerne
      (Magne, 22. november 2026). */
   julHold(b, jstTrykk, jstApne);
-  vaer.parentNode.insertBefore(b, vaer);
+  boks.appendChild(b);
   return b;
 }
 
@@ -4150,6 +4276,7 @@ function jstTegn(){
               : paa === kjent.length ? 'På'
               : paa + ' av ' + kjent.length;
   b.classList.toggle('paa', paa > 0);
+  b.querySelector('.hus-jul-tilstand').textContent = tekst === '…' ? 'Henter …' : tekst;
   /* Tent stjerne naar noen lyser, slukket naar alle er av eller tilstanden
      ikke er kjent ennaa (Magnes to bilder, 8. november 2026). */
   const img = b.querySelector('.jst-ikon img');
@@ -4352,8 +4479,8 @@ function julLes(alle){
 function julKnapp(){
   let b = $('julKnapp');
   if(b) return b;
-  const vaer = $('ntpVaer');
-  if(!vaer) return null;
+  const boks = $('husJul');
+  if(!boks) return null;
   jstKnapp();               /* stjerna foerst, saa julelysene staar etter den */
   b = document.createElement('button');
   b.type = 'button';
@@ -4361,11 +4488,12 @@ function julKnapp(){
   b.className = 'jul-knapp';
   b.setAttribute('data-uten-kode', '');
   b.hidden = true;
-  b.innerHTML = neamIkonImg('julelys-av', ' width="512" height="511"');
+  b.innerHTML = neamIkonImg('julelys-av', ' width="512" height="511"')
+    + '<span class="hus-jul-tekst"><span class="hus-jul-navn">Julelys ute</span><span class="hus-jul-tilstand">Henter …</span></span>';
   new Image().src = neamIkonUrl('julelys');
   /* Kort trykk slaar av/paa, langt trykk aapner menyen - se julHold(). */
   julHold(b, julTrykk, julApne);
-  vaer.parentNode.insertBefore(b, vaer);
+  boks.appendChild(b);
   return b;
 }
 
@@ -4381,6 +4509,8 @@ function julTegn(){
   const src = neamIkonUrl(paa > 0 ? 'julelys' : 'julelys-av');
   if(img && img.getAttribute('src') !== src) img.setAttribute('src', src);
   const tekst = !kjent.length ? 'henter' : paa === 0 ? 'av' : paa === kjent.length ? 'på' : paa + ' av ' + kjent.length + ' på';
+  b.classList.toggle('paa', paa > 0);
+  b.querySelector('.hus-jul-tilstand').textContent = tekst === 'henter' ? 'Henter …' : hskStor(tekst);
   b.setAttribute('aria-label', 'Julelysene ute: ' + tekst + '. Trykk for å slå ' + (paa > 0 ? 'av' : 'på') + ', hold for farger');
   if(julAapen() && !julDrar) julMenyTegn();
 }
@@ -5369,6 +5499,8 @@ async function bvRingSjekk(){
 
 
   kobleSveip();
+  /* Huset-sida: stua og kjoekkenet fra Rommene (felles-hus.js). */
+  hskInnebygd($('husRom'), ['Stue', 'Kjøkken']);
   kobleLukking();
   kobleHvile();
 

@@ -174,7 +174,7 @@ kalender, navigasjon), `felles-hus.js` (Homey: dør, kamera, røykvarslere),
 
 **Siste leverte versjoner:** `felles-neam.js ?v=97`, `felles-neam.css
 ?v=92`, `felles-tale.js ?v=5`, `felles-skriv.js ?v=16`, `felles-lesalt.js
-?v=16`, `felles-hus.js ?v=30`, `felles-ms.js ?v=2`, `felles-data.js ?v=5`,
+?v=16`, `felles-hus.js ?v=31`, `felles-ms.js ?v=2`, `felles-data.js ?v=5`,
 `felles-graph.js ?v=3`, `felles-rot.css ?v=6`, `felles-knapper.css ?v=1`,
 `felles-topp.js ?v=15`, `felles-topp.css ?v=18`;
 alle ni sidene pluss `neamow.html`, `andrea-matte.html`, `andrea-diktat.html`,
@@ -200,7 +200,7 @@ gjaldt de gamle merkene, som ikke lenger lenkes fra noen side.
 
 **Brente numre – gjenbruk aldri:** neam.js 24–26 og 29–96; neam.css til og
 med 91; data.js 1–4; rot.css 2–5; knapper `?v=1`; **lesalt 1–15, skriv 1–15,
-hus `?v=1–29`, ms `?v=1`, tale 1–4, graph 1–2, topp 1–14, topp.css 1–17**, og ikonene `?v=1` (se over). (1. november: hus 13–16
+hus `?v=1–30`, ms `?v=1`, tale 1–4, graph 1–2, topp 1–14, topp.css 1–17**, og ikonene `?v=1` (se over). (1. november: hus 13–16
 og 18–20 og neam.css 67–72 er Rommene, hus 17 er Neamows hagebilde.
 2. november: **hus 21 og neam.css 73 ble aldri levert** – en annen økt
 committet `dashboard.html` (`2532426`) med versjonsløftet fra arbeidstreet
@@ -2308,6 +2308,42 @@ pc» fikk den ikke. **Kjøkken dash har ikke rammen** – ikke rørt.
   den til på nytt med økende ventetid (30 s, så dobbelt opp til 5 min).
   Skjult side lukker strømmen. Hver test koster litt mer: tre bilder i stedet
   for to.
+- **Huset-sida på Kjøkken dash** (`dashboard.html`, `felles-hus.js
+  ?v=31`, 4. desember). Magne ba om «en liten ekstra side i forbindelse
+  med Kjøkken dash», med støvsugerne, vaskemaskin, tørketrommel,
+  oppvaskmaskin, julelysene i en egen juleboks og «alle enheter i stuen»
+  (han mente stue og kjøkken), og «Lag store gode knapper på den siden».
+  - **Navigering:** sveip utenfor kalenderen bytter side, begge veier i
+    ring. Kalenderkortet (`#kalKort`) blar fortsatt mellom dager. Middag
+    og Påminnelser blar ikke lenger dager, de bytter side (Magne godtok
+    det). Prikkene `#sidePrikker` nederst kan trykkes. Hvilen
+    (`tilbakeTilStandard`) går tilbake til kalenderen. `husSveipMal`
+    lar glidere, felt og fargeringer være i fred.
+  - **Oppsett:** tre kolonner i `#husSide` (`.rutenett.hus-side`).
+    - Støvsugere: plassholder til steg 2.
+    - Vask og Jul: hver sin boks i midten.
+    - Stue og kjøkken: til høyre.
+  - **Vask** (`husVaskTegn`) viser alle enheter med art «maskin» fra
+    Rommene, store rader med tilstand og `hskIgjenHtml`. Den bare leser.
+  - **Jul:** julestjerna og julelysene er flyttet fra toppen til Jul-boksen
+    som store knapper med ikon, navn og tilstand. Kort og langt trykk
+    virker som før (`julHold`). Toppreglene for dem (`@container`,
+    marger mot været) er fjernet.
+  - **Stue og kjøkken** er rommene fra Rommene tegnet rett på sida. Det
+    nye i `felles-hus.js` er `hskInnebygd(el, ['Stue','Kjøkken'])`:
+    - Rommene finnes på navnet via `hskNorm`.
+    - Lytterne er trukket ut av `hskBygg` til `hskLytt(el)`, så de samme
+      gjelder begge steder.
+    - `hskTegn` tegner de innebygde først (`hskTegnInne`), og bare
+      Rommene-dialogen når den er åpen.
+    - Den henter hvert 10. sekund mens sida er synlig, og 1,5 s etter et
+      trykk.
+    - `window.hskInneTegnet` lar sida tegne mer fra de samme dataene
+      (Vask).
+    - Bryterne er større her (62 × 36).
+  - **Testet lokalt** med testdata: sveip begge veier, prikkene, hvilen,
+    bryterne, Vask med tid og fremdrift, og ingen konsollfeil. Ekte
+    Homey-data er ikke prøvd før pushen.
 - **Lesetimer på Andrea dash** (`andrea.html`, 23. november; Magne: «Til
   høyre for fagknappen. Samme funksjon som matlagingstimer med ikon og
   roterende blått ved klokken»). Pilleknappen `#lesetidKnapp`, med
@@ -2458,6 +2494,26 @@ pc» fikk den ikke. **Kjøkken dash har ikke rammen** – ikke rørt.
 - **Spotify i Neam:** fjernkontroll med søk via Spotify Web API, lyden på
   en Spotify Connect-høyttaler (anbefalt Sonos). Venter på høyttaler og
   en utviklerapp hos Spotify.
+
+**Fra 4. desember 2026 – Huset-sida på Kjøkken dash og Neamvac, må prøves
+på ekte** (`felles-hus.js ?v=31` på alle 18 sidene):
+- **Huset-sida på kjøkken-iPaden:**
+  - Bytter sveip på Middag og Påminnelser side, mens kalenderen fortsatt
+    blar mellom dager?
+  - Finnes rommene «Stue» og «Kjøkken» i Homey med de navnene? Ellers står
+    «Fant ikke rommene i Homey».
+  - Kommer julestjerna (gruppa «Julestjerner» i Rommene) og julelysene i
+    Jul-boksen, og virker langt trykk?
+- **Neamvac I og II** (Roborock Saros 20, Roborock Cloud-appen i Homey,
+  klasse `vacuumcleaner`):
+  - Venter på at kartleggingen blir ferdig og rommene rettes i
+    Roborock-appen, deretter «Refresh rooms» i Homey.
+  - Ikonene ligger klare: `bilder/ikoner/neamvac-1.png` (I) og
+    `neamvac-2.png` (II), 512 px, ikke brukt ennå. Steg 2 er
+    støvsugerkortene og timeren. Steg 3 er Neam-verktøyene.
+  - Kart: Homey gir ikke kart eller posisjon (`images` tom,
+    `position_x/y` null), så det må eventuelt komme via `roborock.js`.
+    Det er en egen prøve.
 
 **Fra 23. november 2026, formiddag – bilvakt og Økonomi, må prøves på ekte**
 (commitene `355088b`, `20cb841`, `0dc69f4`, `cdf4bad`, `af6b16f`,

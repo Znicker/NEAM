@@ -1540,7 +1540,15 @@ function hskBygg(){
   document.body.appendChild(hskBak);
   hskBak.querySelector('.hsk-lukk').onclick = hskLukk;
   hskBak.querySelector('.hsk-rediger').onclick = function(){ hskSettRediger(!hskRediger); };
-  hskBak.addEventListener('click', function(ev){
+  hskLytt(hskBak);
+  return hskBak;
+}
+
+/* Trykk, glidere og fargeringer - i Rommene, og i rom som er tegnet rett
+   paa en side (hskInnebygd, Huset-sida paa Kjoekken dash fra 4. desember
+   2026). Samme lyttere paa begge, saa en bryter virker likt overalt. */
+function hskLytt(el){
+  el.addEventListener('click', function(ev){
     if(ev.target === hskBak){ hskLukk(); return; }
     const t = ev.target.closest ? ev.target : null;
     if(!t) return;
@@ -1610,7 +1618,7 @@ function hskBygg(){
     const fvKort = t.closest('[data-fv-kort]');
     if(fvKort && !t.closest('button')){
       const nk = fvKort.dataset.fvGruppe, id = fvKort.dataset.fvKort;
-      const alle = [].map.call(hskBak.querySelectorAll('[data-fv-gruppe="' + nk + '"]'), function(k){ return k.dataset.fvKort; });
+      const alle = [].map.call(el.querySelectorAll('[data-fv-gruppe="' + nk + '"]'), function(k){ return k.dataset.fvKort; });
       const v = {};
       hskFvValgte(nk, alle).forEach(function(x){ v[x] = true; });
       if(v[id]) delete v[id]; else v[id] = true;
@@ -1637,7 +1645,7 @@ function hskBygg(){
     if(typeof c.max === 'number' && v > c.max) v = c.max;
     hskSett(b.dataset.hsk, [[b.dataset.kap, v]]);
   });
-  hskBak.addEventListener('change', function(ev){
+  el.addEventListener('change', function(ev){
     const el = ev.target;
     /* Avhukingen under «Rediger»: lagres med det samme, og raden
        dempes - kortet tegnes ikke paa nytt mens man redigerer. */
@@ -1695,12 +1703,12 @@ function hskBygg(){
   };
   /* Fargen i velgeren naa: tonen fra ringen, metningen fra glideren. */
   const fvFarge = function(nokkel){
-    const r = hskBak.querySelector('.hsk-ring[data-velger="' + nokkel + '"]');
-    const g = hskBak.querySelector('.hsk-metning[data-velger="' + nokkel + '"]');
+    const r = el.querySelector('.hsk-ring[data-velger="' + nokkel + '"]');
+    const g = el.querySelector('.hsk-metning[data-velger="' + nokkel + '"]');
     return { h: r ? Number(r.dataset.h) || 0 : 0, s: g ? Number(g.value) / 100 : 1 };
   };
   const fvIder = function(el){ return (el.dataset.ider || '').split(',').filter(Boolean); };
-  hskBak.addEventListener('pointerdown', function(ev){
+  el.addEventListener('pointerdown', function(ev){
     if(hskRediger){
       const baand = ev.target.closest && ev.target.closest('.hsk-romnavn');
       if(baand && !ev.target.closest('.hsk-rom-merk')){ hskDraStart(baand, ev, 'rom'); return; }
@@ -1724,7 +1732,7 @@ function hskBygg(){
     hskVelgerVis(r.dataset.velger, f);
     fvSend(fvIder(r), f, false);
   });
-  hskBak.addEventListener('pointermove', function(ev){
+  el.addEventListener('pointermove', function(ev){
     if(hskDrag){ hskDraFlytt(ev); return; }
     if(!ring) return;
     const f = fvFarge(ring.dataset.velger);
@@ -1749,11 +1757,11 @@ function hskBygg(){
     if(send) f.h = hskRingLes(r, ev);
     fvSend(fvIder(r), f, true);
   };
-  hskBak.addEventListener('pointerup', function(ev){ slipp(ev, true); });
-  hskBak.addEventListener('pointercancel', function(ev){ slipp(ev, false); });
+  el.addEventListener('pointerup', function(ev){ slipp(ev, true); });
+  el.addEventListener('pointercancel', function(ev){ slipp(ev, false); });
   /* Glideren fra hvitt til farge: sender mens den dras, og hele fargen
      naar den slippes. */
-  hskBak.addEventListener('input', function(ev){
+  el.addEventListener('input', function(ev){
     const g = ev.target;
     if(!g.classList || !g.classList.contains('hsk-metning')) return;
     hskRor = true;
@@ -1761,19 +1769,18 @@ function hskBygg(){
     hskVelgerVis(g.dataset.velger, f);
     fvSend(fvIder(g), f, false);
   });
-  hskBak.addEventListener('change', function(ev){
+  el.addEventListener('change', function(ev){
     const g = ev.target;
     if(!g.classList || !g.classList.contains('hsk-metning')) return;
     hskRor = false;
     g.blur();
     fvSend(fvIder(g), fvFarge(g.dataset.velger), true);
   });
-  hskBak.addEventListener('keydown', function(ev){
+  el.addEventListener('keydown', function(ev){
     if((ev.key === 'Enter' || ev.key === ' ') && ev.target.dataset && ev.target.dataset.fvKort){
       ev.preventDefault(); ev.target.click();
     }
   });
-  return hskBak;
 }
 
 /* «Rediger» og «Ferdig». Rediger er oker - den endrer noe - og Ferdig
@@ -2437,6 +2444,8 @@ function hskGruppeFargeHtml(nokkel, fargeMedl){
 const HSK_GREP = '<img src="/bilder/ikoner/flytt.png?v=2" alt="" width="277" height="426">';
 
 function hskTegn(){
+  hskTegnInne();
+  if(!hskBak || hskBak.hidden) return;
   const rom = hskAlleRom();
   if(!rom.length){ hskInnhold('<p class="hsk-tom">Homey har ingen enheter.</p>'); return; }
   /* Kolonnene: minst 300px hver og hoeyst tre - én paa telefon, to paa
@@ -2502,6 +2511,7 @@ async function hskSett(id, endringer){
     if(!r.ok){ hskFeil = 'Fikk det ikke til (' + ((d && d.name) || 'enheten') + '): ' + r.feil; break; }
   }
   hskPlanlegg(1500);
+  if(hskInne.length){ clearTimeout(hskInneTimer); hskInneTimer = setTimeout(hskInneOppdater, 1500); }
 }
 
 /* Fargen: lyset settes i fargemodus foerst - ellers kan en lampe som
@@ -2536,6 +2546,51 @@ function hskSettHvitt(id){
   hskHuskHvit(id, true);
   hskSett(id, endr);
 }
+
+/* ---------- Rom paa en side ----------
+   Kjoekken dash, Huset-sida (Magne, 4. desember 2026: «alle enheter i
+   stuen» - «jeg mener stue og kjøkken»): utvalgte rom tegnet rett i et
+   element, med de samme radene, bryterne og gliderne som i Rommene
+   (hskRomHtml, hskLytt). Det som er skjult under «Rediger» i Rommene,
+   er skjult her ogsaa. Rommene finnes paa navnet (hskNorm), ikke id.
+   Tegnes ikke paa nytt mens en glider holdes (hskRor) eller Rommene
+   redigeres - da ville raden hoppet under fingeren. */
+const hskInne = [];        /* [{ el, rom:[normalisert navn] }] */
+let hskInneTimer = null;
+
+function hskTegnInne(){
+  if(!hskInne.length || hskRor || hskRediger) return;
+  const alle = hskSoner ? hskAlleRom() : [];
+  hskInne.forEach(function(x){
+    const rom = x.rom.map(function(n){
+      return alle.filter(function(r){ return hskNorm(r.navn) === n; })[0];
+    }).filter(Boolean);
+    x.el.innerHTML = rom.length ? rom.map(hskRomHtml).join('')
+      : '<p class="hsk-tom">' + (hskSoner ? 'Fant ikke rommene i Homey.' : 'Henter …') + '</p>';
+  });
+  /* Siden kan tegne mer fra de samme dataene (Vask paa Huset-sida). */
+  if(typeof window.hskInneTegnet === 'function'){ try{ window.hskInneTegnet(); }catch(e){} }
+}
+
+async function hskInneOppdater(){
+  clearTimeout(hskInneTimer);
+  if(!document.hidden && !hskRor && hskInne.some(function(x){ return x.el.offsetParent; })){
+    try{ await hskHent(); hskTegnInne(); }catch(e){}
+  }
+  hskInneTimer = setTimeout(hskInneOppdater, HSK_OPPDATER);
+}
+
+/* el: elementet rommene skal staa i. romNavn: ['Stue', 'Kjøkken'], i den
+   rekkefoelgen de skal vises. */
+window.hskInnebygd = function(el, romNavn){
+  if(!el) return;
+  hskInne.push({ el: el, rom: (romNavn || []).map(hskNorm) });
+  hskLytt(el);
+  hskTegnInne();
+  hskInneOppdater();
+};
+/* Siden er blitt synlig (Huset-sida sveipet fram): hent med en gang. */
+window.hskInneNaa = function(){ hskInneOppdater(); };
 
 function hskPlanlegg(ms){
   if(hskTimer){ clearTimeout(hskTimer); hskTimer = null; }
