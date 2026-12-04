@@ -2458,6 +2458,12 @@ pc» fikk den ikke. **Kjøkken dash har ikke rammen** – ikke rørt.
       Senere i dag (riktig plan sendt, raden viste «starter kl.»), og
       engangsplanen i Tidsplaner og planskjemaet. `neam-stov-plan` er
       lagret i Homey med dato-støtte, men ikke kjørt.
+    - **Mobil** (Magnes skjermbilde): `.dlg-knapp` blir full bredde under
+      400 px (`felles-dialog.css`), og Lukk i toppen presset tittelen til
+      ett ord per linje. `.nvc-topp .dlg-knapp` er nå `width:auto`, og
+      knappene nederst i guiden stables som i andre dialoger. Raden i
+      kortet hadde samme feil med Pause og Stasjon: under 400 px får
+      knappene nå en egen linje under navnet, og deler den likt.
 - **Lesetimer på Andrea dash** (`andrea.html`, 23. november; Magne: «Til
   høyre for fagknappen. Samme funksjon som matlagingstimer med ikon og
   roterende blått ved klokken»). Pilleknappen `#lesetidKnapp`, med
@@ -2626,16 +2632,24 @@ på ekte** (`felles-hus.js ?v=31`, og `?v=32` med Endre-knappen, på alle 18 sid
     treningsrom, kontor, bad kjeller, Emma sitt rom og kjellerstue.
   - **Steg 2 er bygget** (se under). Steg 3 er Neam-verktøyene.
   - **Må prøves på ekte:**
-    - **Første kjøring fra Neam.** Får roboten innstillingene vi setter,
-      eller vinner Roborock-appens innstillinger per rom? Det står
-      «Treningsrom» øverst i appens ark, så de kan være per rom.
+    - ~~Første kjøring fra Neam~~ **gjort 4. desember kl. 23:32**: Neamvac
+      II, Spisestue, Støvsug og Stille fra guiden. Appens historikk viste
+      «App · Rom · Støvoppsamling ×1», altså **valgene fra Neam gjelder**,
+      ikke appens innstillinger per rom. Magne sendte den hjem med
+      Stasjon fra Neam («avbrutt av bruker»). Etter en avsluttet jobb går
+      roboten tilbake til appens standard (Støv & Mopp, Turbo), og
+      Homey viser det.
+      - Homey holdt `is_cleaning` sann i om lag to minutter etter at
+        roboten var i stasjonen (23:35:39 → 23:37:33). Så lenge står
+        Neam på «Rengjør», og etasjeknappen er borte. Godtatt foreløpig.
     - **Hvilken Route er Grundig?** Homey har 301 og 303 (to «deep»), og
       viste 300 mens appen sto på Grundig. Neam sender 301.
     - **Tidsplanene:** at en plan starter roboten til tiden. Det samme
       gjelder «Senere i dag» i guiden (engangsplan med `dato`).
     - **Batteriet på Neamvac II** sto på 12–13 % i over en time mens Homey
       sa «charging». Sjekk i appen om den faktisk lader.
-  - **Rydd etter prøven:** HomeyScript `neam-stov-test` (testskript) slettes.
+  - HomeyScript `neam-stov-test` (testskript) er slettet etter den første
+    kjøringen, med Magnes ja (4. desember 2026).
   - Kart: Homey gir ikke kart eller posisjon (`images` tom,
     `position_x/y` null), så det må eventuelt komme via `roborock.js`.
     Det er en egen prøve.

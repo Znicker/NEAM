@@ -213,6 +213,14 @@ body{
 .nvc-knapper{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .nvc-knapper .dlg-knapp{padding:12px 20px}
 .nvc-rad.borte{opacity:.6}
+/* Smal skjerm: .dlg-knapp blir full bredde (felles-dialog.css) og klemte
+   navn og status til ett ord per linje (Magnes skjermbilde 4. desember
+   2026). Knappene faar en egen linje under, og deler den likt. */
+@media(max-width:400px){
+  .nvc-rad{flex-wrap:wrap}
+  .nvc-knapper:has(.dlg-knapp){flex:1 1 100%;justify-content:stretch}
+  .nvc-knapper .dlg-knapp{width:auto;flex:1 1 0}
+}
 /* Programmene: store blaa knapper under roboten - ett trykk starter. */
 .nvc-program{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
 .nvc-program .dlg-knapp{flex:1 1 140px;min-height:56px;padding:12px 18px}
@@ -271,6 +279,15 @@ body{
 .nvc-guide-valg button{min-height:64px;padding:0 16px;border-radius:16px}
 .nvc-guide-klokke{margin:0 0 16px}
 .nvc-guide-bunn .dlg-knapp.nei{margin-right:auto}
+/* .dlg-knapp blir full bredde paa smal skjerm (felles-dialog.css) - ikke
+   Lukk i toppen, som da presset tittelen til ett ord per linje paa
+   mobil (Magnes skjermbilde 4. desember 2026). Nederst stables knappene
+   som i andre dialoger: Neste eller Start oeverst. */
+.nvc-topp .dlg-knapp{width:auto;flex:none;padding:10px 20px}
+@media(max-width:400px){
+  .nvc-guide-bunn{flex-direction:column-reverse}
+  .nvc-guide-bunn .dlg-knapp.nei{margin-right:0}
+}
 
 .kort{
   background:var(--paper);
